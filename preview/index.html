@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ремонт смартфонов, планшетов и ноутбуков | Лифон</title>
+<meta name="description" content="Составьте запрос на ремонт смартфона, планшета или ноутбука. Укажите модель и опишите поломку, чтобы уточнить у мастера цену и срок.">
+<style>
+*{box-sizing:border-box}
+:root{color:#102d39;background:#eef3f1;font:17px/1.5 system-ui,sans-serif}
+body{margin:0} header,main,footer{max-width:1160px;margin:auto;padding:24px 5%}
+header,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c3d1cd}
+header b{font-size:26px;letter-spacing:-1.6px}
+header b:before{content:"";display:inline-block;width:17px;height:17px;background:#15816f;box-shadow:6px -6px #9ee7cc;margin-right:15px;transform:skew(-10deg)}
+small,footer{font-size:14px;color:#425f64}
+main{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding-block:58px}
+h1{font-size:clamp(36px,4.2vw,61px);letter-spacing:-.05em;line-height:1.04;margin:12px 0 22px}
+p{margin:0 0 18px}
+details{border-top:1px solid #c3d1cd;padding:16px 0;font-size:16px}
+summary{font-weight:600;cursor:pointer}details p{margin:10px 0 0}
+form{padding:clamp(20px,3vw,34px);background:white;border:1px solid #d3dddb;border-radius:14px;min-width:0}
+form h2{margin:0 0 18px;font-size:25px;letter-spacing:-1px}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
+input,textarea,button,select{display:block;font:inherit;width:100%;border:1px solid #95aba9;background:white;border-radius:7px;padding:12px;color:inherit}
+textarea{resize:vertical}button{background:#0b6155;color:white;font-weight:600;border:0;margin:20px 0 10px;cursor:pointer}
+button:hover{background:#08483f}:focus-visible{outline:3px solid #cc650d;outline-offset:3px}
+footer{border-top:1px solid #c3d1cd;border-bottom:0}
+#status{font-size:15px;color:#0b6155;margin:6px 0}
+@media(max-width:850px){main{grid-template-columns:100%;gap:24px;padding-block:20px} header{padding-block:16px} h1{font-size:clamp(32px,8.5vw,47px)}}
+</style>
+</head>
+<body>
+<header><b>Лифон</b><small>Предпросмотр</small></header>
+<main>
+<section>
+<h1>Ремонт смартфонов, планшетов и ноутбуков</h1>
+<p>Что случилось с устройством? Подготовьте короткое описание поломки для мастера. Так ему будет проще оценить объём работы.</p>
+<details><summary>Как узнать модель?</summary><p>Посмотрите на коробке или в настройках устройства в разделе «Об устройстве». Если модель неизвестна, оставьте поле пустым.</p></details>
+<details><summary>Что указать в описании?</summary><p>Напишите, когда появилась проблема, что вы видите на экране и как часто это повторяется. Пароли, коды доступа и серийные номера не нужны.</p></details>
+<details><summary>Что уточнить до ремонта?</summary><p>Спросите, сколько стоит диагностика, входят ли детали в цену и как мастер согласует с вами дополнительные работы.</p></details>
+</section>
+<form id="request" hidden>
+<h2>Запрос мастеру</h2>
+<label for="device">Устройство</label>
+<select id="device"><option>Смартфон</option><option>Планшет</option><option>Ноутбук</option></select>
+<label for="model">Модель, если знаете</label>
+<input id="model" maxlength="70" placeholder="Например, Samsung Galaxy A54">
+<label for="issue">Что не работает?</label>
+<textarea id="issue" rows="3" maxlength="500" required placeholder="Экран погас, но звук уведомлений остался"></textarea>
+<button type="submit">Составить запрос</button>
+<small>Текст остаётся в этом окне. Отправки в сервис нет.</small>
+<div id="result" hidden>
+<label for="output">Готовый текст</label>
+<textarea id="output" readonly rows="6"></textarea>
+<button type="button" id="copy">Скопировать текст</button>
+<p id="status" role="status"></p>
+</div>
+</form>
+<noscript>Для обращения к мастеру укажите тип устройства, модель и симптомы. Уточните цену диагностики и сроки ремонта.</noscript>
+</main>
+<footer>Лифон · Ремонт техники</footer>
+<script>
+const el = id => document.getElementById(id);
+const form = el('request');
+form.hidden = false;
+form.oninput = () => {
+  el('issue').setCustomValidity('');
+  el('result').hidden = true;
+  el('status').textContent = '';
+};
+form.onsubmit = event => {
+  event.preventDefault();
+  const issue = el('issue').value.trim();
+  if (!issue) {
+    el('issue').setCustomValidity('Опишите поломку.');
+    el('issue').reportValidity();
+    return;
+  }
+  const device = [el('device').value, el('model').value.trim()].filter(Boolean).join(' ');
+  el('output').value = 'Здравствуйте! Нужен ремонт. ' + device + '. ' + issue + '\nПодскажите, сколько стоит диагностика, какова примерная цена ремонта с деталями и когда можно забрать устройство?';
+  el('result').hidden = false;
+  el('output').focus();
+};
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('output').value);
+    el('status').textContent = 'Текст скопирован.';
+  } catch {
+    el('output').select();
+    el('status').textContent = 'Текст выделен. Выберите «Копировать» на устройстве.';
+  }
+};
+</script>
+</body>
+</html>
